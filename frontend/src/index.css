@@ -1,0 +1,22 @@
+/* Estilo base para o container do logo */
+.logo-container {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  /* Você pode ajustar o tamanho da fonte aqui se quiser */
+}
+
+/* Estilo para a palavra "ODONTOLOGIA" */
+.logo-part-odontologia {
+  color: white;
+  -webkit-text-stroke: 1px black; /* Contorno preto para Chrome/Safari */
+  
+  /* stylelint-disable-next-line property-no-unknown */
+  text-stroke: 1px black;       /* Contorno preto padrão */
+
+  paint-order: stroke fill;       /* Garante que o contorno fique atrás do preenchimento */
+}
+
+/* Estilo para a palavra "VIDAL" */
+.logo-part-vidal {
+  color: #FFC107; /* Um tom de amarelo/dourado mais bonito */
+}
