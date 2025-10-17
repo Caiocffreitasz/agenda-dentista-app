@@ -6,13 +6,13 @@ exports.protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = decoded; // Adiciona os dados do token (id, nome, cargo) à requisição
+      req.user = decoded;
       next();
     } catch (error) {
-      res.status(401).json({ message: 'Não autorizado, token inválido.' });
+      return res.status(401).json({ message: 'Não autorizado, token inválido.' });
     }
   }
   if (!token) {
-    res.status(401).json({ message: 'Não autorizado, nenhum token encontrado.' });
+    return res.status(401).json({ message: 'Não autorizado, nenhum token encontrado.' });
   }
 };

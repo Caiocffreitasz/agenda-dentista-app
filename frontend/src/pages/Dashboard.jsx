@@ -100,25 +100,13 @@ const Dashboard = () => {
   useEffect(() => { refreshData(); }, [refreshData]);
 
   const handleEventClick = async (clickInfo) => {
-    console.log('1. Clique no evento detectado!');
     const token = localStorage.getItem('token');
     const pacienteId = clickInfo.event.extendedProps.paciente_id;
-
-    console.log('2. Buscando detalhes para o paciente com ID:', pacienteId);
-
     try {
       const response = await axios.get(`http://localhost:3001/api/patients/${pacienteId}`, { headers: { Authorization: `Bearer ${token}` } });
-      
-      console.log('3. Chamada à API bem-sucedida! Resposta:', response.data);
-      
       setSelectedEventInfo({ event: clickInfo.event, patient: response.data });
       setIsDetailModalOpen(true);
-      
-      console.log('4. Abrindo o modal...');
-    } catch (error) {
-      console.log('5. OCORREU UM ERRO! Entrou no bloco catch.');
-      console.error("Objeto de erro completo:", error); // Esta linha vai nos mostrar o erro detalhado
-    }
+    } catch (error) { console.error("Erro ao buscar detalhes do paciente:", error); }
   };
 
   const handleDateClick = (arg) => {
