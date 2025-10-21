@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom'; // Link não é usado, mas mantive por segurança
 import { jwtDecode } from 'jwt-decode';
 import { Container, Box, TextField, Button, Typography, Alert, Avatar } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
+
+// Define a URL base da API usando a variável de ambiente ou o localhost como padrão
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -12,6 +15,7 @@ const Login = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    // Se já existir um token, redireciona para o dashboard
     if (localStorage.getItem('token')) {
       navigate('/');
     }
@@ -21,12 +25,15 @@ const Login = () => {
     e.preventDefault();
     setError('');
     try {
-      const response = await axios.post('http://localhost:3001/api/users/login', {
+      // --- ALTERAÇÃO AQUI ---
+      // Usa a variável apiUrl em vez do endereço fixo
+      const response = await axios.post(`${apiUrl}/api/users/login`, {
         email: email,
         senha: password
       });
-      const { token } = response.data;
+      // ----------------------
 
+      const { token } = response.data;
       localStorage.setItem('token', token);
       const userDecoded = jwtDecode(token);
       localStorage.setItem('user', JSON.stringify(userDecoded));

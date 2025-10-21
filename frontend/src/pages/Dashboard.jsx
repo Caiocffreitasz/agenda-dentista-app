@@ -41,8 +41,11 @@ const Dashboard = () => {
       } else {
         setSelectedDentistId('all');
       }
+    } else {
+       // Se não houver token, redireciona para o login
+       navigate('/login');
     }
-  }, []);
+  }, [navigate]); // Adiciona navigate como dependência
 
   const handleLogoutForTokenError = useCallback(() => {
     localStorage.removeItem('token');
@@ -51,9 +54,11 @@ const Dashboard = () => {
   }, [navigate]);
 
   useEffect(() => {
+    // Busca dentistas apenas se o usuário estiver definido e não for dentista
     if (user && user.cargo !== 'dentista') {
       const token = localStorage.getItem('token');
       const fetchDentists = async () => {
+        if (!token) return; // Checa token antes de buscar
         try {
           const response = await axios.get('http://localhost:3001/api/users/dentistas', { headers: { Authorization: `Bearer ${token}` } });
           setDentists(response.data);
@@ -61,12 +66,14 @@ const Dashboard = () => {
       };
       fetchDentists();
     }
-  }, [user]);
+  }, [user]); // Depende do user
 
   const refreshData = useCallback(async () => {
-    if (!selectedDentistId) return;
+    // Não executa se o ID do dentista ainda não foi definido ou se não há usuário
+    if (!selectedDentistId || !user) return;
     const token = localStorage.getItem('token');
     if (!token) { handleLogoutForTokenError(); return; }
+
     const getColorByStatus = (status) => {
       switch (status) {
         case 'confirmado': return '#28a745';
@@ -76,13 +83,16 @@ const Dashboard = () => {
         case 'agendado': default: return '#007bff';
       }
     };
+
     try {
       const urlAppointments = `http://localhost:3001/api/appointments?dentistaId=${selectedDentistId}`;
-      const urlPatients = `http://localhost:3001/api/patients`;
+      const urlPatients = `http://localhost:3001/api/patients`; // A lógica de filtro está no backend
+
       const [appointmentsRes, patientsRes] = await Promise.all([
         axios.get(urlAppointments, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(urlPatients, { headers: { Authorization: `Bearer ${token}` } })
+        axios.get(urlPatients, { headers: { Authorization: `Bearer ${token}` } }) // Backend filtra se for dentista
       ]);
+
       const formattedEvents = appointmentsRes.data.map(ag => ({
           id: ag.id, title: ag.paciente_nome, start: ag.data_hora,
           backgroundColor: getColorByStatus(ag.status), borderColor: getColorByStatus(ag.status),
@@ -95,12 +105,18 @@ const Dashboard = () => {
       console.error("Erro ao buscar dados:", error);
       if (error.response && (error.response.status === 401 || error.response.status === 403)) { handleLogoutForTokenError(); }
     }
-  }, [selectedDentistId, handleLogoutForTokenError]);
+  }, [selectedDentistId, user, handleLogoutForTokenError]); // Adiciona user como dependência
 
-  useEffect(() => { refreshData(); }, [refreshData]);
+  useEffect(() => {
+    // Garante que refreshData só rode quando tivermos o user e o selectedDentistId
+    if(user && selectedDentistId) {
+      refreshData();
+    }
+  }, [refreshData, user, selectedDentistId]); // Adiciona user e selectedDentistId como dependências
 
   const handleEventClick = async (clickInfo) => {
     const token = localStorage.getItem('token');
+    if (!token) { handleLogoutForTokenError(); return; }
     const pacienteId = clickInfo.event.extendedProps.paciente_id;
     try {
       const response = await axios.get(`http://localhost:3001/api/patients/${pacienteId}`, { headers: { Authorization: `Bearer ${token}` } });
@@ -116,6 +132,7 @@ const Dashboard = () => {
 
   const handleUpdateAppointment = async (appointmentId, updatedData) => {
     const token = localStorage.getItem('token');
+    if (!token) { handleLogoutForTokenError(); return; }
     try {
       await axios.put(`http://localhost:3001/api/appointments/${appointmentId}`, updatedData, { headers: { Authorization: `Bearer ${token}` } });
       setIsDetailModalOpen(false);
@@ -130,6 +147,7 @@ const Dashboard = () => {
   const handleDeleteAppointment = async (appointmentId) => {
     const performDelete = async () => {
       const token = localStorage.getItem('token');
+      if (!token) { handleLogoutForTokenError(); return; }
       try {
         await axios.delete(`http://localhost:3001/api/appointments/${appointmentId}`, { headers: { Authorization: `Bearer ${token}` } });
         setIsDetailModalOpen(false);

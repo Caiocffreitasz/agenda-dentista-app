@@ -4,6 +4,9 @@ import { toast } from 'react-toastify';
 import { FormControl, InputLabel, Select, MenuItem } from '@mui/material';
 import './AppointmentModal.css';
 
+// Define a URL base da API usando a variável de ambiente ou o localhost como padrão
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 const NewAppointmentModal = ({ isOpen, onClose, selectedDate, patients, onAppointmentCreated, user, dentists, selectedDentistId }) => {
   const [isNewPatient, setIsNewPatient] = useState(false);
   const [pacienteId, setPacienteId] = useState('');
@@ -56,7 +59,8 @@ const NewAppointmentModal = ({ isOpen, onClose, selectedDate, patients, onAppoin
           toast.error('O nome do novo paciente é obrigatório.');
           return;
         }
-        const patientResponse = await axios.post('http://localhost:3001/api/patients', { nome: newPatientName, telefone: newPatientPhone, cpf: newPatientCpf, observacoes: newPatientObs }, { headers: { Authorization: `Bearer ${token}` } });
+        // --- ALTERAÇÃO AQUI ---
+        const patientResponse = await axios.post(`${apiUrl}/api/patients`, { nome: newPatientName, telefone: newPatientPhone, cpf: newPatientCpf, observacoes: newPatientObs }, { headers: { Authorization: `Bearer ${token}` } });
         finalPatientId = patientResponse.data.paciente.id;
       }
 
@@ -66,7 +70,8 @@ const NewAppointmentModal = ({ isOpen, onClose, selectedDate, patients, onAppoin
       }
 
       const data_hora = `${selectedDate} ${horario}:00`;
-      await axios.post('http://localhost:3001/api/appointments', {
+      // --- ALTERAÇÃO AQUI ---
+      await axios.post(`${apiUrl}/api/appointments`, {
         paciente_id: finalPatientId,
         data_hora,
         procedimento,

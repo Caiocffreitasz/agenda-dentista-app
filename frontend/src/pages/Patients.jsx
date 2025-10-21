@@ -7,6 +7,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import PatientModal from '../components/PatientModal';
 
+// Define a URL base da API usando a variável de ambiente ou o localhost como padrão
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 const PatientsPage = () => {
   const [patients, setPatients] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -16,7 +19,8 @@ const PatientsPage = () => {
     const token = localStorage.getItem('token');
     if (!token) return;
     try {
-      const response = await axios.get('http://localhost:3001/api/patients', { headers: { Authorization: `Bearer ${token}` } });
+      // --- ALTERAÇÃO AQUI ---
+      const response = await axios.get(`${apiUrl}/api/patients`, { headers: { Authorization: `Bearer ${token}` } });
       setPatients(response.data);
     } catch (error) {
       console.error("Erro ao buscar pacientes:", error);
@@ -39,7 +43,8 @@ const PatientsPage = () => {
   const handleSavePatient = async (patientData) => {
     const token = localStorage.getItem('token');
     const isEditing = !!patientData.id;
-    const url = isEditing ? `http://localhost:3001/api/patients/${patientData.id}` : 'http://localhost:3001/api/patients';
+    // --- ALTERAÇÃO AQUI ---
+    const url = isEditing ? `${apiUrl}/api/patients/${patientData.id}` : `${apiUrl}/api/patients`;
     const method = isEditing ? 'put' : 'post';
 
     try {
@@ -58,7 +63,8 @@ const PatientsPage = () => {
     if (window.confirm("Tem certeza que deseja apagar este paciente? Todos os seus agendamentos também serão removidos.")) {
       const token = localStorage.getItem('token');
       try {
-        await axios.delete(`http://localhost:3001/api/patients/${patientId}`, { headers: { Authorization: `Bearer ${token}` } });
+        // --- ALTERAÇÃO AQUI ---
+        await axios.delete(`${apiUrl}/api/patients/${patientId}`, { headers: { Authorization: `Bearer ${token}` } });
         toast.success("Paciente apagado com sucesso!");
         fetchPatients();
       } catch (error) {

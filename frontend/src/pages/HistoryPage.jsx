@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { Paper, Typography, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Box } from '@mui/material';
 
+// Define a URL base da API usando a variável de ambiente ou o localhost como padrão
+const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
 const HistoryPage = () => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -11,7 +14,8 @@ const HistoryPage = () => {
     const fetchHistory = async () => {
       if (!token) return;
       try {
-        const response = await axios.get('http://localhost:3001/api/historico', {
+        // --- ALTERAÇÃO AQUI ---
+        const response = await axios.get(`${apiUrl}/api/historico`, {
           headers: { Authorization: `Bearer ${token}` }
         });
         setHistory(response.data);
@@ -22,7 +26,7 @@ const HistoryPage = () => {
       }
     };
     fetchHistory();
-  }, []);
+  }, []); // O array vazio [] garante que a busca aconteça apenas uma vez
 
   return (
     <Box>
