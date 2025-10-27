@@ -13,7 +13,7 @@ const PORT = process.env.PORT || 3001; // Render usa a variável PORT
 // --- CONFIGURAÇÃO EXPLÍCITA DO CORS ---
 const corsOptions = {
   // 👇 SUBSTITUA PELA URL EXATA DO SEU SITE NA VERCEL 👇
-  origin:'https://agenda-dentista-hr1m146wd-caios-projects-17d3d6d0.vercel.app/login', 
+  origin: 'https://agenda-dentista-mtft0o2t8-caios-projects-17d3d6d0.vercel.app', 
   optionsSuccessStatus: 200 
 };
 app.use(cors(corsOptions));
