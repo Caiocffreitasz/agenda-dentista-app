@@ -10,7 +10,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+// --- CONFIGURAÇÃO EXPLÍCITA DO CORS ---
+const corsOptions = {
+  // Substitua pela URL exata do seu frontend na Vercel
+  origin: 'https://agenda-dentista-5aburih6z-caios-projects-17d3d6d0.vercel.app', 
+  optionsSuccessStatus: 200 // Para compatibilidade com navegadores mais antigos
+};
+app.use(cors(corsOptions));
+// -------------------------------------
+
 app.use(express.json());
 
 app.use('/api/users', userRoutes);
